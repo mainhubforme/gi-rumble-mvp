@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GI Rumble MVP</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main id="app">
+      <header class="topbar panel">
+        <h1>GI Rumble MVP</h1>
+        <p>
+          Local 2-player, keyboard-only, attack-only clash fighter.
+          <span class="mono">GI-RPS: Peristalsis &gt; Acid &gt; Mucus &gt; Peristalsis</span>
+        </p>
+      </header>
+
+      <section id="phaseBanner" class="panel phase-banner"></section>
+
+      <section id="selectScreen" class="panel">
+        <h2>Character Select</h2>
+        <div class="select-layout">
+          <article class="select-side p1">
+            <h3>Player 1</h3>
+            <div class="select-avatar-wrap">
+              <canvas
+                class="select-avatar"
+                id="selAvatar0"
+                width="160"
+                height="160"
+              ></canvas>
+            </div>
+            <p id="selName0" class="fighter-name"></p>
+            <p id="selStats0" class="stats"></p>
+            <p id="selAffinity0" class="affinity"></p>
+            <p id="selLock0" class="lock"></p>
+          </article>
+
+          <section class="select-roster-panel">
+            <div id="selectRoster" class="select-roster" role="listbox" aria-label="Character roster"></div>
+            <div class="controls select-controls">
+              <p><span class="mono">P1:</span> W/A/S/D move, F lock</p>
+              <p><span class="mono">P2:</span> I/J/K/L move, H lock</p>
+              <p>Both locked starts the VS marquee.</p>
+            </div>
+          </section>
+
+          <article class="select-side p2">
+            <h3>Player 2</h3>
+            <div class="select-avatar-wrap">
+              <canvas
+                class="select-avatar"
+                id="selAvatar1"
+                width="160"
+                height="160"
+              ></canvas>
+            </div>
+            <p id="selName1" class="fighter-name"></p>
+            <p id="selStats1" class="stats"></p>
+            <p id="selAffinity1" class="affinity"></p>
+            <p id="selLock1" class="lock"></p>
+          </article>
+        </div>
+      </section>
+
+      <section id="matchScreen" class="panel hidden">
+        <section class="arena" id="arena">
+          <div class="toilet-stage" aria-hidden="true">
+            <div class="toilet-tank"></div>
+            <div class="toilet-handle"></div>
+            <div class="toilet-lid"></div>
+            <div class="toilet-seat"></div>
+            <div class="toilet-water"></div>
+            <div class="toilet-rim"></div>
+            <div class="toilet-base"></div>
+          </div>
+          <div class="fight-hud">
+            <article class="fight-hud-player p1">
+              <div class="fight-hud-top">
+                <h3 id="p1Name"></h3>
+                <p class="wins">R: <span id="p1Wins">0</span></p>
+              </div>
+              <div class="sf-track">
+                <div id="p1Health" class="sf-fill p1"></div>
+              </div>
+              <p id="p1HealthText" class="sf-text"></p>
+            </article>
+            <div class="fight-center">VS</div>
+            <article class="fight-hud-player p2">
+              <div class="fight-hud-top">
+                <h3 id="p2Name"></h3>
+                <p class="wins">R: <span id="p2Wins">0</span></p>
+              </div>
+              <div class="sf-track">
+                <div id="p2Health" class="sf-fill p2"></div>
+              </div>
+              <p id="p2HealthText" class="sf-text"></p>
+            </article>
+          </div>
+
+          <div class="projectile-layer">
+            <div class="projectile p1 hidden" id="projectile0"></div>
+            <div class="projectile p2 hidden" id="projectile1"></div>
+          </div>
+          <article class="fighter-box p1" id="fighterBox0">
+            <div class="fighter-sprite-wrap" id="fighterWrap0">
+              <canvas
+                class="fighter-sprite"
+                id="fighterSprite0"
+                width="320"
+                height="320"
+              ></canvas>
+              <div class="move-tag" id="moveTag0"></div>
+              <div class="comic-caption" id="caption0"></div>
+              <div class="motion-arc" id="arc0"></div>
+              <div class="style-fx" id="styleFx0"></div>
+              <div class="impact-layer" id="impact0"></div>
+              <div class="damage-pop" id="damage0"></div>
+            </div>
+            <p id="fighterTag0" class="fighter-tag"></p>
+          </article>
+          <article class="fighter-box p2" id="fighterBox1">
+            <div class="fighter-sprite-wrap" id="fighterWrap1">
+              <canvas
+                class="fighter-sprite"
+                id="fighterSprite1"
+                width="320"
+                height="320"
+              ></canvas>
+              <div class="move-tag" id="moveTag1"></div>
+              <div class="comic-caption" id="caption1"></div>
+              <div class="motion-arc" id="arc1"></div>
+              <div class="style-fx" id="styleFx1"></div>
+              <div class="impact-layer" id="impact1"></div>
+              <div class="damage-pop" id="damage1"></div>
+            </div>
+            <p id="fighterTag1" class="fighter-tag"></p>
+          </article>
+          <div class="vs-marquee" id="vsMarquee">
+            <div class="vs-marquee-inner">
+              <p id="vsMarqueeP1" class="vs-name p1"></p>
+              <span class="vs-burst">VS</span>
+              <p id="vsMarqueeP2" class="vs-name p2"></p>
+            </div>
+          </div>
+          <div class="special-cutin" id="specialCutin">
+            <div class="cutin-inner">
+              <p id="cutinPlayer" class="cutin-player"></p>
+              <h3 id="cutinTitle"></h3>
+              <p id="cutinMove"></p>
+            </div>
+          </div>
+          <div id="koBanner" class="ko-banner">K.O.</div>
+        </section>
+
+        <section class="roll-grid">
+          <article class="dice-card">
+            <h4>P1 Match Meter</h4>
+            <p id="strengthP1" class="strength-summary"></p>
+            <div class="match-meter">
+              <div id="matchFillP1" class="match-fill"></div>
+            </div>
+            <p id="rollTagsP1" class="roll-tags"></p>
+            <div class="attack-divider"></div>
+            <h4 class="attack-head">P1 Attack</h4>
+            <div class="attack-track">
+              <div id="attackFillP1" class="attack-fill"></div>
+            </div>
+            <p id="attackTextP1" class="attack-text"></p>
+            <p id="lockP1" class="lock"></p>
+          </article>
+          <article class="dice-card shared-roll-card">
+            <h4>RPS Clash Window</h4>
+            <div id="countdownDisplay" class="countdown-display">READY</div>
+            <div class="rps-legend">
+              <div class="legend-item acid">
+                <span class="legend-name">Acid</span>
+                <span class="legend-keys"><kbd class="legend-kbd">A</kbd> P1 • <kbd class="legend-kbd">J</kbd> P2</span>
+              </div>
+              <div class="legend-item mucus">
+                <span class="legend-name">Mucus</span>
+                <span class="legend-keys"><kbd class="legend-kbd">S</kbd> P1 • <kbd class="legend-kbd">K</kbd> P2</span>
+              </div>
+              <div class="legend-item peristalsis">
+                <span class="legend-name">Peristalsis</span>
+                <span class="legend-keys"><kbd class="legend-kbd">D</kbd> P1 • <kbd class="legend-kbd">L</kbd> P2</span>
+              </div>
+            </div>
+            <div class="input-timer">
+              <div id="inputTimerBar" class="input-timer-bar"></div>
+            </div>
+            <div id="miniRpsArena" class="mini-rps-arena effect-none winner-tie">
+              <div id="miniAvatarP1" class="mini-avatar p1 stance-unknown">
+                <span id="miniAvatarLabelP1" class="mini-avatar-label">P1 ?</span>
+              </div>
+              <div id="miniFx" class="mini-fx">READY</div>
+              <div id="miniAvatarP2" class="mini-avatar p2 stance-unknown">
+                <span id="miniAvatarLabelP2" class="mini-avatar-label">P2 ?</span>
+              </div>
+            </div>
+            <div id="rpsShowdown" class="rps-showdown edge-tie">
+              <div id="rpsChipP1" class="rps-chip p1">P1 ?</div>
+              <div id="rpsOutcome" class="rps-outcome">VS</div>
+              <div id="rpsChipP2" class="rps-chip p2">P2 ?</div>
+            </div>
+            <p id="sharedDice"></p>
+            <p id="sharedTier" class="tier"></p>
+            <p class="rps-keys mono">Pick before timer ends. Unpicked side auto-randoms.</p>
+          </article>
+          <article class="dice-card">
+            <h4>P2 Match Meter</h4>
+            <p id="strengthP2" class="strength-summary"></p>
+            <div class="match-meter">
+              <div id="matchFillP2" class="match-fill"></div>
+            </div>
+            <p id="rollTagsP2" class="roll-tags"></p>
+            <div class="attack-divider"></div>
+            <h4 class="attack-head">P2 Attack</h4>
+            <div class="attack-track">
+              <div id="attackFillP2" class="attack-fill"></div>
+            </div>
+            <p id="attackTextP2" class="attack-text"></p>
+            <p id="lockP2" class="lock"></p>
+          </article>
+        </section>
+
+        <section class="panel log-panel">
+          <h4>Clash Feed</h4>
+          <ul id="log" class="log"></ul>
+        </section>
+
+        <p id="controlsHint" class="controls hint"></p>
+      </section>
+    </main>
+
+    <script src="game.js"></script>
+  </body>
+</html>
